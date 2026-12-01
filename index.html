@@ -685,7 +685,8 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     { k: ["ai tool", "subscription", "chatgpt", "plan", "account", "tool"], a: () => `You'll use one AI tool on the day. We'll send the exact tool, plan and a short setup task (create the account, send one test chat, screenshot it) after you register.` },
     { k: ["laptop", "computer", "phone", "cellphone", "cp", "device", "wala akong laptop"], a: () => `Please bring a laptop with its charger. Building on a phone alone doesn't work well. We can only allow a few shared-laptop pairs, so tell us in the form if you don't have one.` },
     { k: ["beginner", "newbie", "never", "code", "coding", "programming", "advanced", "baguhan", "hindi marunong", "experience"], a: () => `Beginners are welcome. No coding needed. It's built for newbie to intermediate. AI does the heavy lifting, you do the thinking, and Kat and Degz coach you all day.` },
-    { k: ["build", "topic", "what will", "matututunan", "learn", "gagawin", "lesson", "content", "outline"], a: () => `You'll learn to think with AI (the three AI roles: Operator, Manager, Strategic & Creative Thinker) and build something real you can show clients or employers. We're finalizing the exact build, and registered participants get the details and a prep list before the day.` },
+    { k: ["build", "topic", "what will", "matututunan", "learn", "gagawin", "lesson", "content", "outline", "curriculum", "module", "program", "agenda", "activity", "activities", "role", "operator", "manager", "thinker", "prompt", "framework", "technique", "method", "strategy", "how does", "how do you", "what exactly", "explain", "teach", "ituturo", "tuturo", "turo", "details", "specific", "step", "lab", "website", "portfolio", "automation", "app", "skills", "ano ang", "paano gumawa"],
+      a: () => `That's exactly what the workshop is for. It's hands-on, so it's much better to learn it in the room with Kat and Degz coaching you than in a chat.\n\nWhat I can tell you: you'll learn to think with AI and leave with something real you built yourself. The rest you'll see on December 5. Seats are limited, so claim yours now.`, go: "#register" },
     { k: ["seat", "slot", "full", "limit", "how many", "ilan", "available", "waitlist"], a: () => `There are only ${CONFIG.capacity} seats, so everyone gets real coaching. When they're gone, the form puts you on the waitlist.` },
     { k: ["register", "sign up", "signup", "join", "paano", "how to", "reserve", "claim", "apply", "sali"], a: () => `Fill in the form in the "Claim your free seat" section. It takes about 2 minutes, and we'll text you the next steps.`, go: "#register" },
     { k: ["photo", "picture", "video", "litrato", "camera", "marketing", "social media", "consent", "post"], a: () => `Yes, we'll take photos and videos. Since the workshop is free, everyone who attends agrees they may be used on our social media and in marketing, and to give feedback. We never publish screens with your email or logins.\n\nIf you have a safety or legal reason you can't be photographed, message us before you register.`, msgr: true },
@@ -700,7 +701,7 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
   ];
   const START = ["When and where?", "Is it really free?", "Do I need a laptop?", "I'm a beginner", "How do I register?", "Talk to a person"];
   const log = document.getElementById("chat-log"), box = document.getElementById("chat"), fab = document.getElementById("chat-fab");
-  let greeted = false;
+  let greeted = false, asked = 0, nudged = false;
   function add(html, who, chips) {
     const m = document.createElement("div");
     m.className = "msg " + who;
@@ -720,16 +721,22 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     if (/when and where/.test(t)) return { text: `Saturday, December 5, 2026, 8:00 AM to 4:00 PM, at ${CONFIG.venue}.` };
     let best = null, score = 0;
     A.forEach(item => { const s = item.k.reduce((n, k) => n + (t.includes(k) ? k.length : 0), 0); if (s > score) { score = s; best = item; } });
-    if (!best) return { text: `I'm not sure about that one. Ask Kat and Degz directly:\n${cta}`, chips: START.slice(0, 5) };
+    if (!best) return { text: `Great question, and it's the kind we answer best in person. Join us on December 5 and ask Kat and Degz directly in the workshop.\n\nHaving trouble registering? Message us:\n${cta}`, go: "#register" };
     return { text: best.a() + (best.msgr ? `\n${cta}` : ""), go: best.go };
   }
   function ask(q) {
     if (!q.trim()) return;
     add(q, "me");
+    asked++;
     const r = answer(q);
     setTimeout(() => {
       add(r.text, "bot", r.chips);
-      if (r.go) add(`<a href="${r.go}" onclick="document.getElementById('chat').hidden=true;document.getElementById('chat-fab').setAttribute('aria-expanded','false')">Go to the registration form →</a>`, "bot");
+      if (asked >= 4 && !nudged && !r.go) {
+        nudged = true;
+        add(`You've got great questions, and that's exactly who this workshop is for. The best answers are in the room on December 5. Only ${CONFIG.capacity} seats, so claim yours before they're gone.`, "bot");
+        r.go = "#register";
+      }
+      if (r.go) add(`<a href="${r.go}" onclick="document.getElementById('chat').hidden=true;document.getElementById('chat-fab').setAttribute('aria-expanded','false')">Claim my free seat →</a>`, "bot");
     }, 250);
   }
   function open() {
