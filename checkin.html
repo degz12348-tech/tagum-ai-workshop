@@ -63,6 +63,13 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .terms ul { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .82rem; color: var(--body); }
 .terms li b { color: var(--ink); }
 
+
+.ask ul.give { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.ask ul.give li { display: grid; grid-template-columns: 20px 1fr; gap: .55rem; font-size: .9rem; color: var(--body); line-height: 1.45; }
+.ask ul.give li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.agree { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; align-items: start; border: 1px solid var(--accent); border-radius: 10px; padding: .75rem .85rem; background: #fff; cursor: pointer; font-size: .92rem; color: var(--ink); font-weight: 600; line-height: 1.4; }
+.agree input { width: 18px; height: 18px; margin: .1rem 0 0; accent-color: var(--accent); }
+
 .foot { font-size: .8rem; color: var(--muted); text-align: center; }
 :focus-visible { outline: 3px solid rgba(13, 143, 92, .45); outline-offset: 2px; border-radius: 8px; }
 </style>
@@ -116,23 +123,28 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
         <label><input type="radio" name="role" value="Other" id="wr4"><span>Other</span></label>
       </div>
     </fieldset>
-    <fieldset class="consent">
-      <legend>Photo and video consent</legend>
-      <label class="opt-card"><input type="radio" name="photos" value="Yes - may be used on social media and in marketing" id="wp1"><span><b>Yes, you can feature me.</b>Photos and videos of me from today may appear on social media, websites, and in marketing and promotional materials.</span></label>
-      <label class="opt-card"><input type="radio" name="photos" value="No photos of me" id="wp2"><span><b>No photos of me, please.</b>Ask for a "no photos" name-tag dot at the desk.</span></label>
-      <details class="terms"><summary>Read the photo and video terms</summary>
-      <ul>
-        <li><b>What:</b> photos, videos and audio taken at the Tagum AI Workshop on December 5, 2026, including group shots and shots of the room while people work.</li>
-        <li><b>Who may use them:</b> Scale With System, Kat and Degz Arbiz, Vibe Coding PH, and our venue partner and sponsors when they post about this event.</li>
-        <li><b>Where:</b> social media (such as Facebook, Instagram, TikTok, YouTube, Threads and LinkedIn), websites, ads, printed and digital marketing and promotional materials, and event reports.</li>
-        <li><b>How:</b> we may edit, crop and caption them. We won't tag you or name you in full without asking first. There's no payment for their use.</li>
-        <li><b>Never:</b> we never publish screens that show your email, logins or personal details.</li>
-        <li><b>Changing your mind:</b> call or text +63 992 069 0119 any time. We'll stop using your photos in new materials and remove the posts we control. Items already printed or shared by others may not be recallable.</li>
-        <li><b>Your choice:</b> saying no doesn't affect your seat. You'll get a "no photos" dot on your name tag.</li>
-        <li>Personal information is handled in line with the Data Privacy Act of 2012 (RA 10173).</li>
+    <fieldset class="consent ask">
+      <legend>Our one ask in return</legend>
+      <p class="lead-p">This workshop is free because Kat &amp; Degz, our venue partner and sponsors cover the costs. In return, we ask everyone who attends:</p>
+      <ul class="give">
+        <li>Photos and videos of you from the day may appear on our social media, websites, and marketing and promotional materials.</li>
+        <li>You'll give honest feedback: short before-and-after questions and an evaluation form.</li>
+        <li>We may check in after 30 days to see how you're doing, and ask if we can share your story.</li>
       </ul>
-          </details>
-    </fieldset>
+      <label class="agree"><input type="checkbox" name="photos" value="Agreed: photos, videos and feedback" id="wp1" required><span>I agree to be photographed and filmed for social media and marketing, and to give feedback.</span></label>
+      <details class="terms"><summary>Read the full photo, video and feedback terms</summary>
+        <ul>
+          <li><b>Photos and videos:</b> we take photos, videos and audio during the workshop, including group shots, close-ups and shots of people working.</li>
+          <li><b>Who may use them:</b> Scale With System, Kat and Degz Arbiz, Vibe Coding PH, and our venue partner and sponsors when they post about this event or our programs.</li>
+          <li><b>Where:</b> social media (such as Facebook, Instagram, TikTok, YouTube, Threads and LinkedIn), websites, ads, printed and digital marketing and promotional materials, and event reports.</li>
+          <li><b>How:</b> we may edit, crop and caption them. There's no payment for their use. We won't name you in full or quote you as a testimonial without asking you first.</li>
+          <li><b>Feedback:</b> you'll answer short before-and-after questions and an evaluation form on the day. We may contact you after 30 days to ask how it went.</li>
+          <li><b>Never:</b> we never publish screens that show your email, logins or personal details.</li>
+          <li><b>Special cases:</b> if you can't be photographed for a safety or legal reason, message us at +63 992 069 0119 before you register. If you later want a specific photo taken down, tell us and we'll remove the posts we control.</li>
+          <li>Personal information is handled in line with the Data Privacy Act of 2012 (RA 10173).</li>
+        </ul>
+      </details>
+        </fieldset>
     <p class="err" id="err-walkin" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="btn-walk">Check me in</button>
     <button class="btn btn-ghost" type="button" id="btn-back">Back</button>
@@ -227,7 +239,7 @@ document.getElementById("v-walkin").addEventListener("submit", async e => {
   err.textContent = "";
   if (!d.name || d.name.trim().length < 2) { err.textContent = "Enter your full name."; return; }
   if ((d.mobile || "").replace(/\D/g, "").length < 10) { err.textContent = "Enter your mobile number, like 0917 123 4567."; return; }
-  if (!d.photos) { err.textContent = "Choose your photo and video consent: yes, or no photos of me."; return; }
+  if (!d.photos) { err.textContent = "Please tick the box to agree to our one ask in return. It's how we keep this workshop free."; return; }
   busy(btn, true);
   try {
     const res = await send(Object.assign({ walkin: "1", who: d.mobile }, d));

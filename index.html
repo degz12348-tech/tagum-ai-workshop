@@ -189,6 +189,13 @@ section > .wrap { padding-block: clamp(3.5rem, 8vw, 5.5rem); display: grid; gap:
 .terms ul { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .82rem; color: var(--body); }
 .terms li b { color: var(--ink); }
 
+
+.ask ul.give { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+.ask ul.give li { display: grid; grid-template-columns: 20px 1fr; gap: .55rem; font-size: .9rem; color: var(--body); line-height: 1.45; }
+.ask ul.give li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+.agree { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; align-items: start; border: 1px solid var(--accent); border-radius: 10px; padding: .75rem .85rem; background: #fff; cursor: pointer; font-size: .92rem; color: var(--ink); font-weight: 600; line-height: 1.4; }
+.agree input { width: 18px; height: 18px; margin: .1rem 0 0; accent-color: var(--accent); }
+
 /* register */
 .register { background: var(--band); }
 .reg { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
@@ -421,6 +428,7 @@ footer b { color: #fff; font-weight: 600; }
         <div class="row-c"><span>Venue</span><span class="yes">Covered</span></div>
         <div class="row-c"><span>Snacks + lunch</span><span class="yes">Covered</span></div>
                 <div class="row-c"><span>Your own AI tool</span><span class="you" data-cfg="aitool"></span></div>
+        <div class="row-c"><span>Your part</span><span class="you">Photos + honest feedback</span></div>
       </div>
     </div>
   </section>
@@ -470,7 +478,7 @@ footer b { color: #fff; font-weight: 600; }
         <details><summary>Will you give us prompts to copy?</summary><p>No, on purpose. Copied prompts give everyone the same result. You'll learn to write your own from your own thinking, and that's what makes your work stand out.</p></details>
         <details><summary>What if I fall behind?</summary><p>There's a catch-up block, a simple backup route, and coaches helping until the end. The goal is finished, not perfect.</p></details>
         <details><summary>Is there a certificate?</summary><p>Yes. Certificates are given at the close of the day.</p></details>
-        <details><summary>Will there be photos and videos?</summary><p>Yes. With your permission, photos and videos from the day may appear on our social media, websites and marketing materials, and in posts by our venue partner and sponsors. You choose in the registration form, and you can say no: you'll get a "no photos" name-tag dot and be left out of published photos. You can also change your mind later by calling or texting +63 992 069 0119.</p></details>
+        <details><summary>Why do you ask for photos and feedback?</summary><p>Because it's free. Kat &amp; Degz, our venue partner and sponsors cover the costs, and photos, videos and honest feedback are how we show what this workshop does and keep running free ones. By registering, you agree to appear in photos and videos we use on social media and in marketing, and to answer a short evaluation. We never publish screens with your email or logins.</p></details>
       </div>
     </div>
   </section>
@@ -532,20 +540,24 @@ footer b { color: #fff; font-weight: 600; }
             <label><input type="radio" name="laptop" value="No" id="lp2"><span>No</span></label>
           </div>
         </fieldset>
-        <fieldset class="consent">
-          <legend>Photo and video consent</legend>
-          <p class="lead-p">We'll take photos and videos during the workshop. Please choose one:</p>
-          <label class="opt-card"><input type="radio" name="photos" value="Yes - may be used on social media and in marketing" id="ph1"><span><b>Yes, you can feature me.</b>Photos and videos of me from the workshop may appear on social media, websites, and in marketing and promotional materials.</span></label>
-          <label class="opt-card"><input type="radio" name="photos" value="No photos of me" id="ph2"><span><b>No photos of me, please.</b>I'll get a "no photos" name-tag dot, and I'll be left out of published photos and videos.</span></label>
-          <details class="terms"><summary>Read the photo and video terms</summary>
+        <fieldset class="consent ask">
+          <legend>Our one ask in return</legend>
+          <p class="lead-p">This workshop is free because Kat &amp; Degz, our venue partner and sponsors cover the costs. In return, everyone who attends helps us spread the word and get better:</p>
+          <ul class="give">
+            <li>Photos and videos of you from the day may appear on our social media, websites, and marketing and promotional materials.</li>
+            <li>You'll give honest feedback: short before-and-after questions and an evaluation form.</li>
+            <li>We may check in after 30 days to see how you're doing, and ask if we can share your story.</li>
+          </ul>
+          <label class="agree"><input type="checkbox" name="photos" value="Agreed: photos, videos and feedback" id="ph1" required><span>I agree to be photographed and filmed for social media and marketing, and to give feedback.</span></label>
+          <details class="terms"><summary>Read the full photo, video and feedback terms</summary>
             <ul>
-              <li><b>What:</b> photos, videos and audio taken at the Tagum AI Workshop on December 5, 2026, including group shots and shots of the room while people work.</li>
-              <li><b>Who may use them:</b> Scale With System, Kat and Degz Arbiz, Vibe Coding PH, and our venue partner and sponsors when they post about this event.</li>
+              <li><b>Photos and videos:</b> we take photos, videos and audio during the workshop, including group shots, close-ups and shots of people working.</li>
+              <li><b>Who may use them:</b> Scale With System, Kat and Degz Arbiz, Vibe Coding PH, and our venue partner and sponsors when they post about this event or our programs.</li>
               <li><b>Where:</b> social media (such as Facebook, Instagram, TikTok, YouTube, Threads and LinkedIn), websites, ads, printed and digital marketing and promotional materials, and event reports.</li>
-              <li><b>How:</b> we may edit, crop and caption them. We won't tag you or name you in full without asking first. There's no payment for their use.</li>
+              <li><b>How:</b> we may edit, crop and caption them. There's no payment for their use. We won't name you in full or quote you as a testimonial without asking you first.</li>
+              <li><b>Feedback:</b> you'll answer short before-and-after questions and an evaluation form on the day. We may contact you after 30 days to ask how it went.</li>
               <li><b>Never:</b> we never publish screens that show your email, logins or personal details.</li>
-              <li><b>Changing your mind:</b> call or text +63 992 069 0119 any time. We'll stop using your photos in new materials and remove the posts we control. Items already printed or shared by others may not be recallable.</li>
-              <li><b>Your choice:</b> saying no doesn't affect your seat. You'll get a "no photos" dot on your name tag.</li>
+              <li><b>Special cases:</b> if you can't be photographed for a safety or legal reason, message us at +63 992 069 0119 before you register. If you later want a specific photo taken down, tell us and we'll remove the posts we control.</li>
               <li>Personal information is handled in line with the Data Privacy Act of 2012 (RA 10173).</li>
             </ul>
           </details>
@@ -553,7 +565,7 @@ footer b { color: #fff; font-weight: 600; }
         <div class="field"><label for="f-goal">What do you want to walk away with? <span class="hint">(optional)</span></label><input id="f-goal" name="goal" type="text" placeholder="e.g. my first client, a better job, faster work"></div>
         <p class="err" id="err" role="alert"></p>
         <button class="btn btn-primary" type="submit" id="submit">Claim my free seat</button>
-        <p class="fine">By registering, you agree that we may use your details for this workshop and related updates, and use photos and videos according to the choice you made above. We handle your information in line with the Data Privacy Act of 2012 (RA 10173).</p>
+        <p class="fine">By registering, you agree that we may use your details for this workshop and related updates, and to the photo, video and feedback terms above. We handle your information in line with the Data Privacy Act of 2012 (RA 10173).</p>
       </form>
 
       <div class="done" id="done" hidden>
@@ -640,7 +652,7 @@ form.addEventListener("submit", async (e) => {
   if (!d.work) return fail("Choose what you do right now.", "w1");
   if (!d.aiUse) return fail("Tell us how often you use AI now. Any answer is fine.", "a1");
   if (!d.laptop) return fail("Tell us if you'll bring a laptop.", "lp1");
-  if (!d.photos) return fail("Choose your photo and video consent: yes, or no photos of me.", "ph1");
+  if (!d.photos) return fail("Please tick the box to agree to our one ask in return. It's how we keep this workshop free.", "ph1");
   d.submittedAt = new Date().toISOString();
   submit.disabled = true;
   submit.textContent = "Saving…";
