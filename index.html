@@ -674,9 +674,30 @@ const CONFIG = {
   venue: "Learning Development Center, Tagum City Hall (near the canteen)",
   aitool: "Details after you register",   // e.g. "Lovable Pro · ₱1,250/month"
   capacity: 25,
-  // Paste your Google Apps Script web-app URL here (same one goes in checkin.html).
-  sheetUrl: "https://script.google.com/macros/s/AKfycbzgueVEW2ClNPHf5vPJALBh38tF_xhUkEBcumULIZ1KIXCtp45ByatU0qST3U2UrAI5/exec"
+  // Database (Supabase): project URL and the public "anon" key, same in scan.html and admin.html.
+  supabaseUrl: "",
+  supabaseKey: "",
+  // Used while supabaseUrl is empty: the Google Sheet web app.
+  sheetUrl: "https://script.google.com/macros/s/AKfycbzgueVEW2ClNPHf5vPJALBh38tF_xhUkEBcumULIZ1KIXCtp45ByatU0qST3U2UrAI5/exec",
+  event: "tagum-2026-12-05"
 };
+const useDb = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey);
+const useSheet = !useDb && !!CONFIG.sheetUrl;
+const dbReady = useDb || useSheet;
+async function sheet(params) {
+  const r = await fetch(CONFIG.sheetUrl, params ? { method: "POST", body: new URLSearchParams(params) } : undefined);
+  return r.json();
+}
+async function rpc(fn, args) {
+  const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json", apikey: CONFIG.supabaseKey },
+      CONFIG.supabaseKey.startsWith("eyJ") ? { Authorization: `Bearer ${CONFIG.supabaseKey}` } : {}),   // legacy anon keys are JWTs; new publishable keys go in apikey only
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error("db " + r.status);
+  return r.json();
+}
 
 (function countdown() {
   const start = Date.UTC(2026, 11, 5, 0, 0);            // 8:00 AM Asia/Manila
@@ -771,7 +792,7 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
   window.openChat = open;
 })();
 
-/* ---------- seats left (live once the Google Sheet is connected) ---------- */
+/* ---------- seats left (live once the database is connected) ---------- */
 const submit = document.getElementById("submit");
 let seatsLeft = null;
 function showSeats(left) {
@@ -786,8 +807,8 @@ function showSeats(left) {
   document.getElementById("form-title").textContent = full ? "Join the waitlist" : "Claim your free seat";
   if (!submit.disabled) submit.textContent = full ? "Join the waitlist" : "Claim my free seat";
 }
-if (CONFIG.sheetUrl) {
-  fetch(CONFIG.sheetUrl).then(r => r.json()).then(j => { if (typeof j.left === "number") showSeats(j.left); }).catch(() => {});
+if (dbReady) {
+  (useDb ? rpc("seats_left", { p_event: CONFIG.event }) : sheet()).then(j => { if (j && typeof j.left === "number") showSeats(j.left); }).catch(() => {});
 }
 
 /* ---------- registration ---------- */
@@ -810,20 +831,18 @@ form.addEventListener("submit", async (e) => {
   submit.disabled = true;
   submit.textContent = "Saving…";
   let saved = false, result = null;
-  if (CONFIG.sheetUrl) {
+  if (dbReady) {
     try {
-      const r = await fetch(CONFIG.sheetUrl, { method: "POST", body: new URLSearchParams(d) });
-      result = await r.json();
+      result = useDb ? await rpc("register", {
+        p_event: CONFIG.event, p_name: d.name, p_mobile: d.mobile, p_email: d.email, p_work: d.work || null,
+        p_ai_use: d.aiUse || null, p_laptop: d.laptop || null, p_consent: d.photos || null, p_goal: d.goal || null, p_ticket: d.ticket
+      }) : await sheet(d);
+      if (!result || !result.ok) throw new Error(result && result.reason);
       saved = true;
     } catch (_) {
-      try {
-        await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", body: new URLSearchParams(d) });
-        saved = true;
-      } catch (_) {
-        submit.disabled = false;
-        submit.textContent = seatsLeft === 0 ? "Join the waitlist" : "Claim my free seat";
-        return fail("We couldn't save your registration. Check your internet connection and try again.");
-      }
+      submit.disabled = false;
+      submit.textContent = seatsLeft === 0 ? "Join the waitlist" : "Claim my free seat";
+      return fail("We couldn't save your registration. Check your internet connection and try again.");
     }
   }
   const first = d.name.trim().split(/\s+/)[0];

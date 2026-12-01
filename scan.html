@@ -80,7 +80,7 @@ details summary { cursor: pointer; font-family: var(--display); font-weight: 700
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Staff PIN">
     <p class="err" id="err-pin" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="btn-pin">Open scanner</button>
-    <p class="preview" id="preview-pin" hidden>Preview mode: no Google Sheet is connected yet. Any PIN opens the scanner, and scans aren't saved.</p>
+    <p class="preview" id="preview-pin" hidden>Preview mode: the database isn't connected yet. Any PIN opens the scanner, and scans aren't saved.</p>
   </form>
 
   <!-- Scanner -->
@@ -120,17 +120,28 @@ details summary { cursor: pointer; font-family: var(--display); font-weight: 700
         <button class="btn btn-primary" type="submit" id="btn-walk">Add and sign in</button>
       </form>
     </details>
-    <p class="preview" id="preview-scan" hidden>Preview mode: scans aren't saved until the Google Sheet is connected.</p>
+    <p class="preview" id="preview-scan" hidden>Preview mode: scans aren't saved until the database is connected.</p>
     <p class="note">Tagum AI Workshop · staff only · <a href="#" id="lock" style="color:#b8c2d0">lock scanner</a></p>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
-/* ---- Same Google Apps Script URL as index.html ---- */
+/* ---- Database (Supabase): same project URL, anon key and event as index.html ---- */
 const CONFIG = {
-  sheetUrl: "https://script.google.com/macros/s/AKfycbzgueVEW2ClNPHf5vPJALBh38tF_xhUkEBcumULIZ1KIXCtp45ByatU0qST3U2UrAI5/exec"
+  supabaseUrl: "",
+  supabaseKey: "",
+  // Used while supabaseUrl is empty: the Google Sheet web app.
+  sheetUrl: "https://script.google.com/macros/s/AKfycbzgueVEW2ClNPHf5vPJALBh38tF_xhUkEBcumULIZ1KIXCtp45ByatU0qST3U2UrAI5/exec",
+  event: "tagum-2026-12-05"
 };
+const useDb = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey);
+const useSheet = !useDb && !!CONFIG.sheetUrl;
+const dbReady = useDb || useSheet;
+async function sheet(params) {
+  const r = await fetch(CONFIG.sheetUrl, params ? { method: "POST", body: new URLSearchParams(params) } : undefined);
+  return r.json();
+}
 
 let pin = "";
 let mode = new Date(Date.now() + 8 * 3600000).getUTCHours() >= 15 ? "out" : "in";   // Manila time: sign-out from 3 PM
@@ -141,10 +152,23 @@ const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
 try { pin = sessionStorage.getItem("taw-pin") || ""; } catch (_) {}
 
-async function api(params) {
-  if (!CONFIG.sheetUrl) return preview(params);
-  const r = await fetch(CONFIG.sheetUrl, { method: "POST", body: new URLSearchParams(Object.assign({ pin }, params)) });
+async function rpc(fn, args) {
+  const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: Object.assign({ "Content-Type": "application/json", apikey: CONFIG.supabaseKey },
+      CONFIG.supabaseKey.startsWith("eyJ") ? { Authorization: `Bearer ${CONFIG.supabaseKey}` } : {}),   // legacy anon keys are JWTs; new publishable keys go in apikey only
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error("db " + r.status);
   return r.json();
+}
+async function api(p) {
+  if (!dbReady) return preview(p);
+  if (useSheet) return sheet(Object.assign({ pin }, p));
+  const base = { p_event: CONFIG.event, p_pin: pin };
+  if (p.action === "stats") return rpc("staff_stats", base);
+  if (p.action === "walkin") return rpc("staff_walkin", Object.assign(base, { p_name: p.name, p_mobile: p.mobile, p_consent: p.photos || null }));
+  return rpc("staff_scan", Object.assign(base, { p_mode: p.mode, p_query: p.query }));
 }
 function preview(p) {
   const t = new Date().toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
@@ -310,7 +334,7 @@ document.getElementById("f-walk").addEventListener("submit", async e => {
 });
 document.getElementById("lock").addEventListener("click", e => { e.preventDefault(); lock(); });
 
-const previewMode = !CONFIG.sheetUrl;
+const previewMode = !dbReady;
 document.getElementById("preview-pin").hidden = !previewMode;
 document.getElementById("preview-scan").hidden = !previewMode;
 if (pin) openScanner();
