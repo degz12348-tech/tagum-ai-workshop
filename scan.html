@@ -69,6 +69,19 @@ details summary { cursor: pointer; font-family: var(--display); font-weight: 700
 .agree input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: .1rem; }
 .note { font-size: .8rem; color: #b8c2d0; text-align: center; }
 .preview { background: var(--amber-soft); color: #7a4f0e; border-radius: 10px; padding: .6rem .8rem; font-size: .85rem; }
+.pop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(8, 14, 26, .72);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.pop-card { width: min(420px, 100%); border-radius: 22px; padding: 1.6rem 1.3rem 1.2rem; display: grid; gap: .55rem; text-align: center; border: 3px solid transparent; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.35); animation: popin .18s ease-out; }
+@keyframes popin { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.pop-icon { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto .2rem; display: grid; place-items: center; font-size: 2.4rem; font-weight: 800; color: #fff; }
+.pop-label { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.pop-card b { font-family: var(--display); font-size: 1.6rem; line-height: 1.2; color: #0f1b2d; overflow-wrap: anywhere; }
+.pop-card span { font-size: 1rem; color: #334155; }
+.pop-card .btn { margin-top: .6rem; min-height: 54px; font-size: 1.05rem; width: 100%; }
+.pop.ok .pop-card { border-color: var(--accent); } .pop.ok .pop-icon { background: var(--accent); } .pop.ok .pop-label { color: var(--accent); }
+.pop.okout .pop-card { border-color: var(--out); } .pop.okout .pop-icon { background: var(--out); } .pop.okout .pop-label { color: var(--out); }
+.pop.warn .pop-card { border-color: var(--amber); } .pop.warn .pop-icon { background: var(--amber); } .pop.warn .pop-label { color: #9a6410; }
+.pop.bad .pop-card { border-color: var(--red); } .pop.bad .pop-icon { background: var(--red); } .pop.bad .pop-label { color: var(--red); }
 </style>
 </head>
 <body>
@@ -126,6 +139,16 @@ details summary { cursor: pointer; font-family: var(--display); font-weight: 700
     </details>
     <p class="preview" id="preview-scan" hidden>Preview mode: scans aren't saved until the database is connected.</p>
     <p class="note">Tagum AI Workshop · staff only · <a href="#" id="lock" style="color:#b8c2d0">lock scanner</a></p>
+  </div>
+</div>
+
+<div class="pop" id="pop" role="alertdialog" aria-modal="true" aria-labelledby="pop-title" hidden>
+  <div class="pop-card">
+    <div class="pop-icon" id="pop-icon" aria-hidden="true">✓</div>
+    <div class="pop-label" id="pop-label">Signed in</div>
+    <b id="pop-title"></b>
+    <span id="pop-text"></span>
+    <button class="btn btn-primary" type="button" id="pop-ok">Scan next</button>
   </div>
 </div>
 
@@ -195,7 +218,34 @@ function show(kind, title, text) {
   const b = document.createElement("b"); b.textContent = title;
   const s = document.createElement("span"); s.textContent = text || "";
   el.append(b, s);
+  if (kind !== "idle") popup(kind, title, text);
 }
+/* Result popup: freezes the camera until staff tap "Scan next", so nobody gets scanned twice by accident. */
+let popOpen = false;
+const POP = { ok: ["✓", "Signed in"], okout: ["✓", "Signed out"], warn: ["!", "Please check"], bad: ["✕", "Not signed in"] };
+function popup(kind, title, text) {
+  const [icon, label] = POP[kind] || POP.warn;
+  const pop = document.getElementById("pop");
+  pop.className = "pop " + kind;
+  document.getElementById("pop-icon").textContent = icon;
+  document.getElementById("pop-label").textContent = label;
+  document.getElementById("pop-title").textContent = title.replace(/^✓\s*/, "");
+  document.getElementById("pop-text").textContent = text || "";
+  document.getElementById("pop-ok").textContent = stream ? "Scan next" : "OK";
+  popOpen = true;
+  if (stream) video.pause();
+  pop.hidden = false;
+  document.getElementById("pop-ok").focus();
+}
+function closePopup() {
+  if (!popOpen) return;
+  popOpen = false;
+  document.getElementById("pop").hidden = true;
+  lastAt = Date.now();   // the same QR still in view won't fire again for a few seconds
+  if (stream) video.play().catch(() => {});
+}
+document.getElementById("pop-ok").addEventListener("click", closePopup);
+document.addEventListener("keydown", e => { if (popOpen && (e.key === "Escape" || e.key === "Enter")) { e.preventDefault(); closePopup(); } });
 function buzz(ok) { try { navigator.vibrate && navigator.vibrate(ok ? 80 : [60, 60, 60]); } catch (_) {} }
 
 async function refreshCounts() {
@@ -225,7 +275,7 @@ async function lookup(query) {
       show("warn", `${who}: waitlist, signed in`, `Signed in at ${r.time}. They registered after the 25 seats filled, so confirm there's a seat for them.`);
     } else if (mode === "in") {
       buzz(true);
-      show("ok", `✓ ${who}`, `Signed in at ${r.time}${r.status === "Walk-in" ? " · walk-in" : ""}`);
+      show("ok", `✓ ${who}`, `${r.status === "Walk-in" ? "Walk-in" : "Confirmed seat"} · signed in at ${r.time}`);
     } else {
       buzz(true);
       show("okout", `✓ ${who}`, `Signed out at ${r.time}${r.inTime ? " · signed in at " + r.inTime : " · was never signed in"}`);
@@ -241,7 +291,7 @@ async function lookup(query) {
 
 function tick() {
   if (!stream) return;
-  if (video.readyState === video.HAVE_ENOUGH_DATA && !busy) {
+  if (video.readyState === video.HAVE_ENOUGH_DATA && !busy && !popOpen) {
     const w = video.videoWidth, h = video.videoHeight, side = Math.min(w, h);
     canvas.width = canvas.height = 480;
     ctx.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 480, 480);
