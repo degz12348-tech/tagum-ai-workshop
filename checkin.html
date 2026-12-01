@@ -51,6 +51,18 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .center { text-align: center; justify-items: center; }
 .time { font-family: var(--display); font-weight: 700; color: var(--ink); }
 .note { font-size: .82rem; color: var(--muted); background: var(--bg); border-radius: 10px; padding: .6rem .8rem; }
+
+/* photo and video consent */
+.consent { border: 1px solid var(--line-2); border-radius: 12px; padding: 1rem; gap: .65rem; background: #fbfcfd; }
+.consent .lead-p { font-size: .9rem; color: var(--body); }
+.opt-card { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; align-items: start; border: 1px solid var(--line-2); border-radius: 10px; padding: .75rem .85rem; background: #fff; cursor: pointer; font-size: .9rem; color: var(--body); line-height: 1.45; }
+.opt-card input { width: 18px; height: 18px; margin: .1rem 0 0; accent-color: var(--accent); }
+.opt-card b { color: var(--ink); display: block; }
+.opt-card:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.terms summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--accent); }
+.terms ul { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .82rem; color: var(--body); }
+.terms li b { color: var(--ink); }
+
 .foot { font-size: .8rem; color: var(--muted); text-align: center; }
 :focus-visible { outline: 3px solid rgba(13, 143, 92, .45); outline-offset: 2px; border-radius: 8px; }
 </style>
@@ -103,6 +115,23 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
         <label><input type="radio" name="role" value="Student" id="wr3"><span>Student</span></label>
         <label><input type="radio" name="role" value="Other" id="wr4"><span>Other</span></label>
       </div>
+    </fieldset>
+    <fieldset class="consent">
+      <legend>Photo and video consent</legend>
+      <label class="opt-card"><input type="radio" name="photos" value="Yes - may be used on social media and in marketing" id="wp1"><span><b>Yes, you can feature me.</b>Photos and videos of me from today may appear on social media, websites, and in marketing and promotional materials.</span></label>
+      <label class="opt-card"><input type="radio" name="photos" value="No photos of me" id="wp2"><span><b>No photos of me, please.</b>Ask for a "no photos" name-tag dot at the desk.</span></label>
+      <details class="terms"><summary>Read the photo and video terms</summary>
+      <ul>
+        <li><b>What:</b> photos, videos and audio taken at the Tagum AI Workshop on December 5, 2026, including group shots and shots of the room while people work.</li>
+        <li><b>Who may use them:</b> Scale With System, Kat and Degz Arbiz, Vibe Coding PH, and our venue partner and sponsors when they post about this event.</li>
+        <li><b>Where:</b> social media (such as Facebook, Instagram, TikTok, YouTube, Threads and LinkedIn), websites, ads, printed and digital marketing and promotional materials, and event reports.</li>
+        <li><b>How:</b> we may edit, crop and caption them. We won't tag you or name you in full without asking first. There's no payment for their use.</li>
+        <li><b>Never:</b> we never publish screens that show your email, logins or personal details.</li>
+        <li><b>Changing your mind:</b> call or text +63 992 069 0119 any time. We'll stop using your photos in new materials and remove the posts we control. Items already printed or shared by others may not be recallable.</li>
+        <li><b>Your choice:</b> saying no doesn't affect your seat. You'll get a "no photos" dot on your name tag.</li>
+        <li>Personal information is handled in line with the Data Privacy Act of 2012 (RA 10173).</li>
+      </ul>
+          </details>
     </fieldset>
     <p class="err" id="err-walkin" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="btn-walk">Check me in</button>
@@ -198,6 +227,7 @@ document.getElementById("v-walkin").addEventListener("submit", async e => {
   err.textContent = "";
   if (!d.name || d.name.trim().length < 2) { err.textContent = "Enter your full name."; return; }
   if ((d.mobile || "").replace(/\D/g, "").length < 10) { err.textContent = "Enter your mobile number, like 0917 123 4567."; return; }
+  if (!d.photos) { err.textContent = "Choose your photo and video consent: yes, or no photos of me."; return; }
   busy(btn, true);
   try {
     const res = await send(Object.assign({ walkin: "1", who: d.mobile }, d));
