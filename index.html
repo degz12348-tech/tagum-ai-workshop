@@ -222,6 +222,11 @@ section > .wrap { padding-block: clamp(3.5rem, 8vw, 5.5rem); display: grid; gap:
 .chat-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .chat-form button { border: 0; background: var(--accent); color: #fff; border-radius: 999px; padding: 0 1rem; font-family: var(--display); font-weight: 700; cursor: pointer; }
 footer a { color: #fff; font-weight: 600; }
+.ticket { display: grid; justify-items: center; text-align: center; gap: .55rem; border: 2px dashed var(--line-2); border-radius: 16px; padding: 1.2rem 1rem; background: #fff; }
+.ticket img { width: 220px; height: 220px; image-rendering: pixelated; }
+.ticket-code { font-family: var(--display); font-weight: 800; font-size: 1.3rem; letter-spacing: .08em; color: var(--ink); }
+.ticket-note { font-size: .9rem; color: var(--body); max-width: 34ch; }
+.ticket .btn { padding: .55em 1.1em; font-size: .92rem; }
 .cal { display: inline-block; margin-top: .3rem; font-weight: 600; color: var(--accent); text-decoration: none; }
 #next-steps { border-top: 1px solid var(--line); padding-top: 1rem; }
 @media (max-width: 960px) {
@@ -605,6 +610,13 @@ footer b { color: #fff; font-weight: 600; }
         <p class="big" id="done-big">You're in, <span id="done-name"></span>!</p>
         <p id="done-text"></p>
         <p class="preview-note" id="preview-note" hidden>Preview mode: no registration sheet is connected yet, so this sign-up was not saved.</p>
+        <div class="ticket" id="ticket">
+          <p class="eyebrow">Your entry QR</p>
+          <img id="ticket-qr" alt="Your entry QR code" width="220" height="220">
+          <p class="ticket-code" id="ticket-code"></p>
+          <p class="ticket-note"><b>Screenshot this now.</b> We'll scan it at the door to sign you in and out on December 5.</p>
+          <a class="btn btn-ghost" id="ticket-save" href="#" download="tagum-ai-workshop-entry-qr.png">Save QR image</a>
+        </div>
         <div id="next-steps">
           <p class="eyebrow" style="margin-bottom:.6rem">What to do next</p>
           <ol class="steps">
@@ -612,7 +624,7 @@ footer b { color: #fff; font-weight: 600; }
             <li><div><b>Set up your AI tool before Saturday</b>Create the account, send one test chat, and screenshot it. It saves you time at the door.</div></li>
             <li><div><b>Do the prep list</b>Bring the work, goals and samples it asks for, so you build something that's yours.</div></li>
             <li><div><b>Save the date</b>Sat, Dec 5 · 8:00 AM – 4:00 PM · <span data-cfg="venue"></span><br><a class="cal" id="cal-link" href="#" target="_blank" rel="noopener">+ Add to Google Calendar</a></div></li>
-            <li><div><b>Show up by 8:00 AM</b>Bring your laptop and charger. Scan the check-in QR at the door.</div></li>
+            <li><div><b>Show up by 8:00 AM</b>Bring your laptop and charger, and show your entry QR at the door. We scan it when you arrive and when you leave.</div></li>
           </ol>
         </div>
         <p>Know a VA, freelancer or student who needs this? Send them the link before seats run out.</p>
@@ -654,6 +666,7 @@ footer b { color: #fff; font-weight: 600; }
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 /* ---- Edit these before sharing the page ---- */
 const CONFIG = {
@@ -793,6 +806,7 @@ form.addEventListener("submit", async (e) => {
   if (!d.laptop) return fail("Tell us if you'll bring a laptop.", "lp1");
   if (!d.photos) return fail("Please tick the box to agree to our one ask in return. It's how we keep this workshop free.", "ph1");
   d.submittedAt = new Date().toISOString();
+  d.ticket = makeTicket();
   submit.disabled = true;
   submit.textContent = "Saving…";
   let saved = false, result = null;
@@ -820,6 +834,7 @@ form.addEventListener("submit", async (e) => {
     ? "You're on the waitlist. If a seat opens up before Saturday, we'll text you right away."
     : "Next: we'll text you the prep list and the AI tool to set up before Saturday. Your seat is saved, so block out Dec 5, 8:00 AM to 4:00 PM.";
   document.getElementById("next-steps").hidden = waitlisted;
+  showTicket((result && result.ticket) || d.ticket, waitlisted);
   document.getElementById("cal-link").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Tagum%20AI%20Workshop%20%28Kat%20%26%20Degz%29&dates=20261205T000000Z/20261205T080000Z&details=Free%20hands-on%20AI%20workshop.%20Bring%20your%20laptop%20and%20charger%2C%20and%20set%20up%20your%20AI%20tool%20before%20the%20day.%20Check%20in%20from%208%3A00%20AM.&location=" + encodeURIComponent(CONFIG.venue);
   if (result && typeof result.left === "number") showSeats(result.left);
   document.getElementById("preview-note").hidden = saved;
@@ -827,6 +842,25 @@ form.addEventListener("submit", async (e) => {
   done.hidden = false;
   done.scrollIntoView({ block: "center" });
 });
+function makeTicket() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const rnd = new Uint32Array(6);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(rnd) : rnd.forEach((_, i) => rnd[i] = Math.random() * 1e9);
+  return "TAW-" + [...rnd].map(n => chars[n % chars.length]).join("");
+}
+function showTicket(ticket, waitlisted) {
+  const box = document.getElementById("ticket");
+  if (!ticket || typeof qrcode !== "function") { box.hidden = true; return; }
+  const qr = qrcode(0, "M");
+  qr.addData(ticket);
+  qr.make();
+  const url = qr.createDataURL(10, 2);
+  document.getElementById("ticket-qr").src = url;
+  document.getElementById("ticket-save").href = url;
+  document.getElementById("ticket-code").textContent = ticket;
+  box.querySelector(".eyebrow").textContent = waitlisted ? "Your waitlist QR" : "Your entry QR";
+  box.hidden = false;
+}
 function fail(msg, id) { err.textContent = msg; if (id) document.getElementById(id).focus(); }
 document.getElementById("share").addEventListener("click", (e) => {
   const btn = e.currentTarget;
