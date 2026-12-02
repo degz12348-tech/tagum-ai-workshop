@@ -705,7 +705,8 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
   let greeted = false, asked = 0, nudged = false, lastIntent = null, lang = "en";
 
   // Words that tell us someone is writing in Tagalog / Taglish / Bisaya, so we answer in kind.
-  const LOCAL = /\b(po|opo|ba|ko|mo|ako|ikaw|kayo|sila|ang|ng|mga|sa|na|pa|lang|naman|kasi|pwede|puwede|magkano|saan|kailan|paano|ano|sino|ilan|wala|meron|may|libre|bayad|unsa|asa|kanus-a|pila|diay|ug|nimo|nako|dili|kay|unta|salamat|kumusta|musta|sige|oo|hindi|talaga|gusto)\b/i;
+  const LOCAL = /\b(opo|po|ako|ikaw|kayo|sila|mga|naman|kasi|pwede|puwede|magkano|saan|kailan|paano|ano|sino|ilan|wala|meron|libre|bayad|unsa|asa|kanus-a|pila|diay|nimo|nako|dili|unta|salamat|kumusta|musta|sige|oo|hindi|talaga|gusto)\b/i;
+  const LOCAL_PARTICLES = /\b(ba|ko|mo|ang|ng|sa|na|pa|lang|ug|kay)\b/g;
 
   // Each intent: keywords (English + Taglish + Bisaya) and a few ways to say the answer in each language.
   const I = {
@@ -718,11 +719,11 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     venue: { k: ["where", "venue", "saan", "asa", "location", "lugar", "address", "city hall", "place", "papunta", "directions", "how to get"],
       en: () => [`It's at ${CONFIG.venue}. We'll text you the exact room after you register.`],
       tl: () => [`Sa ${CONFIG.venue} po. I-text namin yung exact room pag naka-register na kayo.`] },
-    cost: { k: ["free", "cost", "bayad", "magkano", "price", "fee", "libre", "payment", "how much", "pila", "pay", "gastos"],
+    cost: { k: ["free", "cost", "bayad", "magkano", "price", "fee", "libre", "payment", "how much", "pila ang bayad", "pila ka bayad", "tagpila", "pay", "gastos"],
       en: [`The workshop, facilitation, and venue are free. Your own AI tool subscription is not included, and you'll need one for the build. We'll confirm the tool and price before the event. Our one ask in return: photos/videos for our socials and your honest feedback.`,
            `The workshop is free, but your AI tool subscription is your cost. We'll confirm which tool and its price before the event; no setup is needed beforehand. In exchange, we ask for photos and honest feedback.`],
       tl: [`Libre po ang workshop, facilitation, at venue. Hindi kasama ang subscription sa AI tool, at kailangan ninyo ng sarili para sa build. Iko-confirm namin ang tool at presyo bago ang event. Kapalit lang: photos/videos para sa socials namin at honest feedback niyo.`] },
-    aitool: { k: ["ai tool", "chatgpt", "gemini", "claude", "subscription", "plan", "account", "which tool", "anong tool", "software", "app"],
+    aitool: { k: ["ai tool", "ai plan", "ai subscription", "chatgpt", "gemini", "claude", "subscription", "which tool", "what tool", "anong tool", "tool price", "tool subscription"],
       en: [`You'll need your own AI tool subscription for the build; it's not included in the free workshop. We'll confirm which tool and its price before the event. No setup is needed beforehand.`],
       tl: [`Kailangan ninyo ng sariling subscription sa AI tool para sa build; hindi ito kasama sa libreng workshop. Iko-confirm namin kung anong tool at presyo bago ang event. Hindi kailangang mag-setup bago ang workshop.`] },
     laptop: { k: ["laptop", "computer", "pc", "phone", "cellphone", "cp", "device", "wala akong laptop", "walay laptop", "tablet"],
@@ -732,12 +733,12 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
       en: [`Totally fine! It's made for beginners to intermediate, and there's no coding. AI does the heavy lifting, you do the thinking, and Kat and Degz guide you all day.`,
            `No experience needed. Seriously, a lot of people come in brand new. No coding, and you'll have facilitators right beside you.`],
       tl: [`Okay lang po yan! Para talaga sa beginners hanggang intermediate, walang coding. Si AI ang gagawa ng mabigat, kayo ang mag-iisip, at nandyan sina Kat at Degz buong araw.`] },
-    program: { k: ["topic", "learn", "lesson", "outline", "curriculum", "module", "program", "agenda", "activity", "role", "operator", "manager", "thinker", "prompt", "framework", "technique", "method", "teach", "ituturo", "tuturo", "matututunan", "details", "specific", "step", "lab", "website", "portfolio", "automation", "skills", "build", "gagawin", "content", "how do you", "what exactly"],
+    program: { k: ["topic", "learn", "lesson", "outline", "curriculum", "module", "program", "agenda", "activity", "role", "operator", "manager", "thinker", "prompt", "framework", "technique", "method", "teach", "ituturo", "tuturo", "matututunan", "lab", "website", "portfolio", "automation", "skills", "build", "gagawin", "what exactly", "what is this workshop", "what is the workshop about", "workshop about", "what is the workshop", "what are we doing"],
       en: [`You'll use AI to build a simple one-page portfolio website with your bio, services, and work samples. Then you'll add an inquiry form and test that it reaches your email. Kat and Degz coach you while you build; you direct the AI and check its work.`,
            `The hands-on build is a one-page portfolio site with a working inquiry form, using your own services and work samples. You'll leave with a live link to share with clients.`],
       tl: [`Gagamit kayo ng AI para gumawa ng simpleng one-page portfolio website gamit ang bio, serbisyo, at work samples ninyo. Magdadagdag din kayo ng inquiry form at ite-test kung nakakarating ang inquiries sa email ninyo. Gagabayan kayo nina Kat at Degz habang kayo ang nagdi-direct sa AI at nagche-check ng output nito.`],
       go: true },
-    seats: { k: ["seat", "slot", "full", "limit", "how many", "ilan", "available", "waitlist", "puno", "pila ka"],
+    seats: { k: ["seat", "slot", "full", "limit", "how many", "ilan", "available", "waitlist", "puno", "pila ka seats", "pila kabuok"],
       en: [`There are only ${CONFIG.capacity} seats so everyone gets real help. Once they're gone, the form puts you on the waitlist.`],
       tl: [`${CONFIG.capacity} seats lang po para matutukan lahat. Pag puno na, waitlist na yung form.`], go: true },
     register: { k: ["register", "sign up", "signup", "join", "paano", "how to", "reserve", "claim", "apply", "sali", "mag-register", "magparehistro", "enroll"],
@@ -751,10 +752,10 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     food: { k: ["food", "lunch", "snack", "pagkain", "kain", "merienda", "eat", "pagkaon", "drinks", "tubig", "water"],
       en: [`Food details aren't confirmed yet. We'll update everyone who registered before Saturday, so watch for our text.`],
       tl: [`Hindi pa po final yung food. I-update namin lahat ng registered bago mag-Saturday, abangan niyo lang yung text namin.`] },
-    bring: { k: ["bring", "dalhin", "dad-a", "prepare", "need", "requirements", "kailangan", "dala"],
+    bring: { k: ["bring", "dalhin", "dad-a", "prepare", "requirements", "kailangan", "dala"],
       en: [`Bring your laptop and charger, your portfolio materials (short bio, up to 3 services, a photo, 1 to 3 work samples, and the email for inquiries), and access to your own AI tool subscription. The subscription cost is yours; we'll confirm the tool and price before the event. No setup is needed beforehand.`],
       tl: [`Dalhin ang laptop at charger, mga materyales para sa portfolio (maikling bio, hanggang 3 serbisyo, isang litrato, 1 hanggang 3 work sample, at email na tatanggap ng inquiries), at access sa sarili ninyong AI tool subscription. Sarili ninyong gastos ang subscription; iko-confirm namin ang tool at presyo bago ang event. Hindi kailangang mag-setup bago ang workshop.`] },
-    coaches: { k: ["who", "coach", "speaker", "kat", "degz", "facilitator", "sino", "kinsa", "trainer", "teacher"],
+    coaches: { k: ["coach", "speaker", "kat", "degz", "facilitator", "sino", "kinsa", "trainer", "teacher", "who is teaching", "who will teach"],
       en: [`Your facilitators are Kat and Degz Arbiz of Scale With System. Kat's a nursing grad who now builds with AI, and Degz comes from business. Neither is a programmer, which is kind of the point!`],
       tl: [`Sina Kat at Degz Arbiz po ng Scale With System. Nursing grad si Kat na ngayon ay nagbu-build with AI, business naman ang background ni Degz. Parehong hindi programmer, at yun nga ang point!`] },
     walkin: { k: ["walk in", "walk-in", "walkin", "no registration", "hindi nakapag register", "di nakaregister"],
@@ -815,7 +816,8 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     const t = q.toLowerCase().replace(/[^\p{L}\p{N}\s@.-]/gu, " ").replace(/\s+/g, " ").trim();
     const words = t.split(" ").map(w => w.replace(/[.@-]+$/, ""));
     const tt = words.join(" ");
-    lang = LOCAL.test(t) ? "tl" : "en";
+    const particles = t.match(LOCAL_PARTICLES) || [];
+    lang = LOCAL.test(t) || particles.length >= 2 ? "tl" : "en";
     const ranked = Object.entries(I).map(([name, it]) => [name, score(tt, words, it.k)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
     let intents = ranked.slice(0, 2).filter((x, i) => i === 0 || x[1] >= 4).map(x => x[0]);
     if (!intents.length && FOLLOW.test(t) && lastIntent) intents = [lastIntent];
@@ -838,9 +840,8 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     if (intents.length) lastIntent = intents[0];
     if (!parts.length) {
       parts.push(lang === "tl"
-        ? pick([`Hmm, hindi ko sure diyan, pero yan yung mga bagay na mas masasagot nina Kat at Degz sa mismong workshop. Mag-register po kayo para malaman!`, `Magandang tanong! Mas maganda kung kayo mismo ang magtanong kina Kat at Degz sa December 5. Register na po para may seat kayo.`])
-        : pick([`Hmm, I'm not 100% sure on that one, but it's exactly the kind of thing Kat and Degz answer best in person. Register to know more!`, `Good one! That's best asked to Kat and Degz directly at the workshop on December 5. Grab a seat and ask them there.`]));
-      go = true;
+        ? `Pasensya po, baka hindi ko naintindihan. Kaya kong sagutin ang tungkol sa petsa/oras, venue, gastos, AI subscription, laptop, portfolio build, registration, at mga dadalhin. Subukan po ulit sa ibang paraan.`
+        : `Sorry, I may have misunderstood. I can help with the date/time, venue, cost, AI subscription, laptop, portfolio build, registration, or what to bring. Try asking another way.`);
     }
     return { text: parts.join("\n\n"), go };
   }
