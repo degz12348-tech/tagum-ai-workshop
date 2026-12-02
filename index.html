@@ -773,9 +773,9 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
   };
 
   const SMALL = [
-    { re: /^(hi+|hello+|hey+|yo|good (morning|afternoon|evening)|kumusta|musta|maayong|hoy)\b/i,
-      en: [`Hey! 👋 What would you like to know about the workshop?`, `Hi there! Ask me anything about Dec 5: venue, cost, what to bring, or how to sign up.`],
-      tl: [`Hello po! 👋 Ano pong gusto niyong malaman tungkol sa workshop?`] },
+    { re: /^(hi+|hello+|hey+|yow?|good (morning|afternoon|evening)|kumusta|musta|maayong|hoy)\b/i,
+      en: [`Hello there! 👋 How can I help you with the workshop?`, `Hey! 👋 What would you like to know about the workshop?`],
+      tl: [`Hello po! 👋 Paano kita matutulungan tungkol sa workshop?`] },
     { re: /\b(thank|thanks|thx|ty|salamat|daghang salamat)\b/i,
       en: [`You're welcome! Hope to see you on December 5. 🙌`, `Anytime! See you on the 5th.`], tl: [`Walang anuman po! Kita-kits sa December 5. 🙌`] },
     { re: /\b(bot|robot|ai ka|human|tao ka|real person|totoo ka)\b/i,
