@@ -85,6 +85,10 @@ p { margin: 0; }
 .seatline .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 0 rgba(226, 69, 111, .5); flex: none; animation: beep 2.8s ease-in-out infinite; }
 @keyframes beep { 0% { box-shadow: 0 0 0 0 rgba(226, 69, 111, .55); opacity: 1; } 50% { opacity: .55; } 70% { box-shadow: 0 0 0 9px rgba(226, 69, 111, 0); } 100% { box-shadow: 0 0 0 0 rgba(226, 69, 111, 0); opacity: 1; } }
 .seatline b { color: var(--ink); }
+.seatline.is-full { color: #b91c1c; font-weight: 700; }
+.seatline.is-full b { color: #b91c1c; }
+.seatline.is-full .dot { width: 10px; height: 10px; background: #e11d48; animation: full-beacon 1s ease-out infinite; }
+@keyframes full-beacon { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, .75); } 75% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
 .hero-photo { position: relative; min-width: 0; margin: 0; }
 .hero-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 20px; box-shadow: 0 30px 60px -30px rgba(15, 27, 45, .45); }
 .hero-photo figcaption { position: absolute; left: 1rem; bottom: 1rem; background: rgba(255, 255, 255, .95); border-radius: 12px; padding: .65rem .9rem; box-shadow: var(--shadow); display: grid; gap: .05rem; }
@@ -261,7 +265,13 @@ form, .done { background: #fff; border: 1px solid var(--line); border-radius: 18
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .pills span { min-height: 40px; display: inline-flex; align-items: center; }
 .form-title { font-family: var(--display); font-weight: 800; color: var(--ink); font-size: 1.35rem; }
-.full-note { background: #fff5f7; border: 1px solid #f6c9d4; color: var(--ink); border-radius: 10px; padding: .7rem .9rem; font-size: .92rem; }
+.full-note { background: #fff1f2; border: 2px solid #e11d48; color: #881337; border-radius: 10px; padding: .7rem .9rem; font-size: .92rem; font-weight: 700; }
+.full-note::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: .55rem; border-radius: 50%; background: #e11d48; vertical-align: .04em; animation: full-beacon 1s ease-out infinite; }
+.seats-full a.btn-primary[href="#register"], .seats-full #submit { background: #dc2626; color: #fff; box-shadow: 0 6px 20px -5px rgba(220, 38, 38, .65); }
+.seats-full a.btn-primary[href="#register"]:hover, .seats-full #submit:hover { background: #b91c1c; }
+.seats-full #mcount { color: #b91c1c; }
+.seats-full #mcount::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 50%; background: #e11d48; vertical-align: .04em; animation: full-beacon 1s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .seatline .dot, .full-note::before, .seats-full #mcount::before { animation: none; } }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .field { display: grid; gap: .4rem; min-width: 0; }
 .field > label, legend { font-size: .88rem; font-weight: 600; color: var(--ink); padding: 0; }
@@ -351,7 +361,7 @@ footer b { color: #fff; font-weight: 600; }
           <a class="btn btn-primary" href="#register">Claim my free seat</a>
           <a class="btn btn-ghost" href="#outcomes">What you'll get</a>
         </div>
-        <p class="seatline"><span class="dot"></span><span><b data-seats>Only 25 seats.</b> Free seats like this go fast.</span></p>
+        <p class="seatline" id="seatline"><span class="dot" aria-hidden="true"></span><span><b data-seats>Only 25 seats.</b> <span id="seat-copy">Free seats like this go fast.</span></span></p>
       </div>
       <figure class="hero-photo">
         <img src="img/duo-560.webp" srcset="img/duo-560.webp 560w, img/duo-1000.webp 1000w" sizes="(max-width: 960px) 92vw, 520px" fetchpriority="high" alt="Kat and Degz Arbiz of Scale With System" width="500" height="500">
@@ -507,10 +517,10 @@ footer b { color: #fff; font-weight: 600; }
     <div class="wrap reg">
       <div class="reg-side">
         <div class="head">
-          <p class="eyebrow">Claim your free seat</p>
-          <h2>Only 25 seats, so everyone gets real hands-on help.</h2>
+          <p class="eyebrow" id="register-eyebrow">Claim your free seat</p>
+          <h2 id="seat-heading">Only 25 seats, so everyone gets real hands-on help.</h2>
         </div>
-        <ol class="steps">
+        <ol class="steps" id="register-steps">
           <li><div><b>Register below</b>Takes about 2 minutes.</div></li>
           <li><div><b>Arrange your own AI subscription</b>The subscription is your cost and isn't included in the free workshop. We'll confirm the tool and price before the event. No setup is needed beforehand.</div></li>
           <li><div><b>Do the quick prep</b>A short list we send you, so you build something that's yours.</div></li>
@@ -527,7 +537,7 @@ footer b { color: #fff; font-weight: 600; }
 
       <form id="reg" novalidate>
         <p class="form-title" id="form-title">Claim your free seat</p>
-        <p class="full-note" id="full-note" hidden>All 25 seats are taken. Register below to join the waitlist, and we'll text you if a seat opens up.</p>
+        <p class="full-note" id="full-note" role="status" aria-live="polite" hidden>All slots are full. Join the waitlist and we'll contact you if a place opens up.</p>
         <div class="row2">
           <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Juan Dela Cruz" required></div>
           <div class="field"><label for="f-mobile">Mobile number</label><input id="f-mobile" name="mobile" type="tel" autocomplete="tel" placeholder="0917 123 4567" required></div>
@@ -739,8 +749,12 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
       tl: [`Gagamit kayo ng AI para gumawa ng simpleng one-page portfolio website gamit ang bio, serbisyo, at work samples ninyo. Magdadagdag din kayo ng inquiry form at ite-test kung nakakarating ang inquiries sa email ninyo. Gagabayan kayo nina Kat at Degz habang kayo ang nagdi-direct sa AI at nagche-check ng output nito.`],
       go: true },
     seats: { k: ["seat", "slot", "full", "limit", "how many", "ilan", "available", "waitlist", "puno", "pila ka seats", "pila kabuok"],
-      en: [`There are only ${CONFIG.capacity} seats so everyone gets real help. Once they're gone, the form puts you on the waitlist.`],
-      tl: [`${CONFIG.capacity} seats lang po para matutukan lahat. Pag puno na, waitlist na yung form.`], go: true },
+      en: () => document.documentElement.classList.contains("seats-full")
+        ? [`All slots are full. Join the waitlist and we'll contact you if a spot opens.`]
+        : [`There are only ${CONFIG.capacity} seats so everyone gets real help. Once they're gone, the form puts you on the waitlist.`],
+      tl: () => document.documentElement.classList.contains("seats-full")
+        ? [`Puno na po ang lahat ng slots. Mag-join sa waitlist at kokontakin namin kayo kung may magbakanteng slot.`]
+        : [`${CONFIG.capacity} seats lang po para matutukan lahat. Pag puno na, waitlist na yung form.`], go: true },
     register: { k: ["register", "sign up", "signup", "join", "paano", "how to", "reserve", "claim", "apply", "sali", "mag-register", "magparehistro", "enroll"],
       en: [`Easy! Fill in the "Claim your free seat" form. It takes about 2 minutes, and you'll get your entry QR right away.`],
       tl: [`Madali lang po! Fill-up lang yung "Claim your free seat" form, mga 2 minutes, tapos may entry QR na kayo agad.`], go: true },
@@ -865,7 +879,7 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     const a = document.createElement("a");
     a.href = "#register";
     a.className = "msg bot";
-    a.textContent = lang === "tl" ? "Claim my free seat →" : "Claim my free seat →";
+    a.textContent = document.documentElement.classList.contains("seats-full") ? "Join the waitlist →" : "Claim my free seat →";
     a.onclick = () => { box.hidden = true; fab.setAttribute("aria-expanded", "false"); };
     log.appendChild(a);
     log.scrollTop = log.scrollHeight;
@@ -893,9 +907,14 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     if (asked >= 4 && !nudged && !r.go) {
       nudged = true;
       await typing(600);
+      const full = document.documentElement.classList.contains("seats-full");
       bubble(lang === "tl"
-        ? `Ang dami niyong magandang tanong, ibig sabihin para sa inyo talaga ang workshop na 'to! ${CONFIG.capacity} seats lang, kaya grab na habang meron pa.`
-        : `You've got great questions, which tells me this workshop is for you. Only ${CONFIG.capacity} seats, so grab yours while they last.`, "bot");
+        ? full
+          ? `Puno na po ang lahat ng slots. Mag-join sa waitlist at kokontakin namin kayo kung may magbakanteng slot.`
+          : `Ang dami niyong magandang tanong, ibig sabihin para sa inyo talaga ang workshop na 'to! ${CONFIG.capacity} seats lang, kaya grab na habang meron pa.`
+        : full
+          ? `All slots are full. Join the waitlist and we'll contact you if a spot opens.`
+          : `You've got great questions, which tells me this workshop is for you. Only ${CONFIG.capacity} seats, so grab yours while they last.`, "bot");
       r.go = true;
     }
     if (r.go) cta();
@@ -928,12 +947,22 @@ function showSeats(left) {
   seatsLeft = left;
   const cap = CONFIG.capacity;
   const full = left <= 0;
+  document.documentElement.classList.toggle("seats-full", full);
+  document.getElementById("seatline").classList.toggle("is-full", full);
   document.querySelectorAll("[data-seats]").forEach(el => {
-    el.textContent = full ? "Fully booked" : left === 1 ? "Last seat left!" : `Only ${left} of ${cap} seats left.`;
+    el.textContent = full ? "All slots are full" : left === 1 ? "Last seat left!" : `Only ${left} of ${cap} seats left.`;
   });
-  document.getElementById("mcount").textContent = full ? "Full · join the waitlist" : `${left} of ${cap} seats left`;
+  document.getElementById("seat-copy").textContent = full ? "Join the waitlist in case a spot opens." : "Free seats like this go fast.";
+  document.getElementById("mcount").textContent = full ? "All slots are full · join the waitlist" : `${left} of ${cap} seats left`;
   document.getElementById("full-note").hidden = !full;
   document.getElementById("form-title").textContent = full ? "Join the waitlist" : "Claim your free seat";
+  document.getElementById("register-eyebrow").textContent = full ? "Join the waitlist" : "Claim your free seat";
+  document.getElementById("seat-heading").textContent = full ? "All slots are full." : "Only 25 seats, so everyone gets real hands-on help.";
+  document.getElementById("register-steps").hidden = full;
+  document.querySelectorAll('a.btn-primary[href="#register"]').forEach(el => {
+    if (!el.dataset.openLabel) el.dataset.openLabel = el.textContent;
+    el.textContent = full ? "Join the waitlist" : el.dataset.openLabel;
+  });
   if (!submit.disabled) submit.textContent = full ? "Join the waitlist" : "Claim my free seat";
 }
 if (dbReady) {
@@ -981,7 +1010,7 @@ form.addEventListener("submit", async (e) => {
   const first = d.name.trim().split(/\s+/)[0];
   const waitlisted = result && result.status === "Waitlist";
   document.getElementById("done-eyebrow").textContent = waitlisted ? "You're on the waitlist" : result ? "Seat confirmed" : "Registration received";
-  document.getElementById("done-big").textContent = waitlisted ? `All 25 seats are taken, ${first}.` : `You're in, ${first}!`;
+  document.getElementById("done-big").textContent = waitlisted ? `You're on the waitlist, ${first}.` : `You're in, ${first}!`;
   document.getElementById("done-text").textContent = waitlisted
     ? "You're on the waitlist. If a seat opens up before Saturday, we'll text you right away."
     : "Next: we'll text you the prep list. You'll need your own AI tool subscription for the build; it's not included in the free workshop. We'll confirm the tool and price before the event. No setup is needed beforehand. Your seat is saved, so block out Dec 5, 8:00 AM to 4:00 PM.";
