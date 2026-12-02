@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f1b2d%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%230d8f5c%27 stroke-width=%274%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preload" as="image" href="img/duo-560.webp" imagesrcset="img/duo-560.webp 560w, img/duo-1000.webp 1000w" imagesizes="(max-width: 960px) 92vw, 520px">
-<meta name="description" content="Everyone uses AI. Few know how to work with it. A free, one-day, hands-on AI workshop in Tagum City on Saturday, December 5, with Kat and Degz. For VAs, freelancers, students and tech enthusiasts. Only 25 seats.">
+<meta name="description" content="Everyone uses AI. Few know how to work with it. A free, one-day, hands-on AI workshop in Tagum City on Saturday, December 5, with Kat and Degz. For VAs, freelancers, students and tech enthusiasts. Limited seats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap">
@@ -361,7 +361,7 @@ footer b { color: #fff; font-weight: 600; }
           <a class="btn btn-primary" href="#register">Claim my free seat</a>
           <a class="btn btn-ghost" href="#outcomes">What you'll get</a>
         </div>
-        <p class="seatline" id="seatline"><span class="dot" aria-hidden="true"></span><span><b data-seats>Only 25 seats.</b> <span id="seat-copy">Free seats like this go fast.</span></span></p>
+        <p class="seatline" id="seatline"><span class="dot" aria-hidden="true"></span><span><b data-seats>Limited seats.</b> <span id="seat-copy">Free seats like this go fast.</span></span></p>
       </div>
       <figure class="hero-photo">
         <img src="img/duo-560.webp" srcset="img/duo-560.webp 560w, img/duo-1000.webp 1000w" sizes="(max-width: 960px) 92vw, 520px" fetchpriority="high" alt="Kat and Degz Arbiz of Scale With System" width="500" height="500">
@@ -518,7 +518,7 @@ footer b { color: #fff; font-weight: 600; }
       <div class="reg-side">
         <div class="head">
           <p class="eyebrow" id="register-eyebrow">Claim your free seat</p>
-          <h2 id="seat-heading">Only 25 seats, so everyone gets real hands-on help.</h2>
+          <h2 id="seat-heading">Limited seats, so everyone gets real hands-on help.</h2>
         </div>
         <ol class="steps" id="register-steps">
           <li><div><b>Register below</b>Takes about 2 minutes.</div></li>
@@ -531,7 +531,7 @@ footer b { color: #fff; font-weight: 600; }
           <div><span>Time</span><b>8:00 AM – 4:00 PM</b></div>
           <div><span>Venue</span><b data-cfg="venue"></b></div>
           <div><span>Fee</span><b>Free</b></div>
-          <div><span>Seats</span><b data-seats>25 total</b></div>
+          <div><span>Availability</span><b data-seats>Limited seats</b></div>
         </div>
       </div>
 
@@ -630,7 +630,7 @@ footer b { color: #fff; font-weight: 600; }
   </section>
 </main>
 
-<div class="mbar" id="mbar"><span>Sat, Dec 5 · Free<b id="mcount">Only 25 seats</b></span><a class="btn btn-primary" href="#register">Claim my seat</a></div>
+<div class="mbar" id="mbar"><span>Sat, Dec 5 · Free<b id="mcount">Limited seats</b></span><a class="btn btn-primary" href="#register">Claim my seat</a></div>
 
 
 <button class="chat-fab" id="chat-fab" type="button" aria-label="Ask a question about the workshop" aria-expanded="false" aria-controls="chat">
@@ -701,7 +701,7 @@ async function rpc(fn, args) {
   const label = d > 1 ? d + " days to go" : d === 1 ? "Tomorrow" : d === 0 ? "Today" : "";
   if (label) {
     document.getElementById("count").textContent = " · " + label;
-    document.getElementById("mcount").textContent = label + " · only 25 seats";
+    document.getElementById("mcount").textContent = label + " · limited seats";
   }
 })();
 document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[el.dataset.cfg] || ""; });
@@ -751,10 +751,10 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
     seats: { k: ["seat", "slot", "full", "limit", "how many", "ilan", "available", "waitlist", "puno", "pila ka seats", "pila kabuok"],
       en: () => document.documentElement.classList.contains("seats-full")
         ? [`All slots are full. Join the waitlist and we'll contact you if a spot opens.`]
-        : [`There are only ${CONFIG.capacity} seats so everyone gets real help. Once they're gone, the form puts you on the waitlist.`],
+        : [`Seats are limited. Register soon; if they're all taken, you can join the waitlist.`],
       tl: () => document.documentElement.classList.contains("seats-full")
         ? [`Puno na po ang lahat ng slots. Mag-join sa waitlist at kokontakin namin kayo kung may magbakanteng slot.`]
-        : [`${CONFIG.capacity} seats lang po para matutukan lahat. Pag puno na, waitlist na yung form.`], go: true },
+        : [`Limitado ang slots. Mag-register po agad; kung mapuno, puwede kayong mag-join sa waitlist.`], go: true },
     register: { k: ["register", "sign up", "signup", "join", "paano", "how to", "reserve", "claim", "apply", "sali", "mag-register", "magparehistro", "enroll"],
       en: [`Easy! Fill in the "Claim your free seat" form. It takes about 2 minutes, and you'll get your entry QR right away.`],
       tl: [`Madali lang po! Fill-up lang yung "Claim your free seat" form, mga 2 minutes, tapos may entry QR na kayo agad.`], go: true },
@@ -911,10 +911,10 @@ document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[
       bubble(lang === "tl"
         ? full
           ? `Puno na po ang lahat ng slots. Mag-join sa waitlist at kokontakin namin kayo kung may magbakanteng slot.`
-          : `Ang dami niyong magandang tanong, ibig sabihin para sa inyo talaga ang workshop na 'to! ${CONFIG.capacity} seats lang, kaya grab na habang meron pa.`
+          : `Ang dami niyong magandang tanong, ibig sabihin para sa inyo talaga ang workshop na 'to! Limitado ang slots, kaya mag-register po agad.`
         : full
           ? `All slots are full. Join the waitlist and we'll contact you if a spot opens.`
-          : `You've got great questions, which tells me this workshop is for you. Only ${CONFIG.capacity} seats, so grab yours while they last.`, "bot");
+          : `You've got great questions, which tells me this workshop is for you. Seats are limited, so register soon.`, "bot");
       r.go = true;
     }
     if (r.go) cta();
@@ -945,19 +945,18 @@ const submit = document.getElementById("submit");
 let seatsLeft = null;
 function showSeats(left) {
   seatsLeft = left;
-  const cap = CONFIG.capacity;
   const full = left <= 0;
   document.documentElement.classList.toggle("seats-full", full);
   document.getElementById("seatline").classList.toggle("is-full", full);
   document.querySelectorAll("[data-seats]").forEach(el => {
-    el.textContent = full ? "All slots are full" : left === 1 ? "Last seat left!" : `Only ${left} of ${cap} seats left.`;
+    el.textContent = full ? "All slots are full" : left === 1 ? "Last seat left!" : "Limited seats available.";
   });
   document.getElementById("seat-copy").textContent = full ? "Join the waitlist in case a spot opens." : "Free seats like this go fast.";
-  document.getElementById("mcount").textContent = full ? "All slots are full · join the waitlist" : `${left} of ${cap} seats left`;
+  document.getElementById("mcount").textContent = full ? "All slots are full · join the waitlist" : left === 1 ? "Last seat left!" : "Limited seats";
   document.getElementById("full-note").hidden = !full;
   document.getElementById("form-title").textContent = full ? "Join the waitlist" : "Claim your free seat";
   document.getElementById("register-eyebrow").textContent = full ? "Join the waitlist" : "Claim your free seat";
-  document.getElementById("seat-heading").textContent = full ? "All slots are full." : "Only 25 seats, so everyone gets real hands-on help.";
+  document.getElementById("seat-heading").textContent = full ? "All slots are full." : "Limited seats, so everyone gets real hands-on help.";
   document.getElementById("register-steps").hidden = full;
   document.querySelectorAll('a.btn-primary[href="#register"]').forEach(el => {
     if (!el.dataset.openLabel) el.dataset.openLabel = el.textContent;
